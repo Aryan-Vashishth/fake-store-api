@@ -1,0 +1,16 @@
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="FakeStoreAPI Suite" verbose="1">
+
+    <test name="Products">
+        <classes>
+            <class name="com.fakestoreapi.tests.ProductTests"/>
+        </classes>
+    </test>
+
+    <test name="Carts">
+        <classes>
+            <class name="com.fakestoreapi.tests.CartTests"/>
+        </classes>
+    </test>
+
+</suite>
