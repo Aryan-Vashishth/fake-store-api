@@ -1,0 +1,16 @@
+# Maven build output
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Study / temp materials
+temp/
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+
+# Zip files
+*.zip
