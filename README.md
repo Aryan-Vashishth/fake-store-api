@@ -13,7 +13,7 @@
 FakeStoreAPI Automation
 </h1>
 
-Automation suite for **FakeStoreAPI** built as part of the Shopflo SDET assignment to demonstrate scalable REST API automation using REST Assured.
+Automation suite for **FakeStoreAPI** demonstrating scalable REST API test automation using REST Assured.
 
 The framework focuses on clean API abstractions, reusable client architecture, data-driven testing, schema validation, CI/CD integration, and maintainable test design.
 
