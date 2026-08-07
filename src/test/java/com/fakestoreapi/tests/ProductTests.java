@@ -10,6 +10,28 @@ import java.util.List;
 
 import static org.testng.Assert.*;
 
+/**
+ * End-to-end test suite for the {@code /products} endpoints of FakeStoreAPI.
+ *
+ * <h3>Coverage</h3>
+ * <ul>
+ *   <li>Positive CRUD -- GET (list + by ID + by category), POST, PUT, PATCH, DELETE</li>
+ *   <li>Filtering -- {@code limit} and {@code sort} query parameters</li>
+ *   <li>Negative case -- out-of-range ID returns 200 with an empty body (documented API quirk)</li>
+ * </ul>
+ *
+ * <h3>Design decisions</h3>
+ * <ul>
+ *   <li>A fresh {@link ProductClient} is created in {@code @BeforeClass} so this class
+ *       can run concurrently with {@code CartTests} in the parallel TestNG suite without
+ *       sharing any state.</li>
+ *   <li>Write operations (POST, PUT, PATCH, DELETE) are tested for response shape only --
+ *       FakeStoreAPI does not persist mutations, so there is no point asserting state
+ *       with a follow-up GET.</li>
+ *   <li>The sort test compares first IDs from ascending and descending responses rather
+ *       than asserting a full ordered list, which is more resilient to seeded data changes.</li>
+ * </ul>
+ */
 public class ProductTests {
 
     private ProductClient productClient;
@@ -74,7 +96,9 @@ public class ProductTests {
     public void getProductById_outOfRangeId_returnsEmptyBody() {
         Response response = productClient.getProductById(9999);
 
-        // FakeStoreAPI returns 200 with an empty body for out-of-range ids rather than 404
+        // FakeStoreAPI returns HTTP 200 with a completely empty body for non-existent
+        // product IDs rather than a 404. This test asserts the actual observed behaviour
+        // so a regression is detectable if the API is corrected to return 404 in the future.
         assertEquals(response.statusCode(), 200);
         assertTrue(response.getBody().asString().isBlank(),
                 "Non-existent product should return an empty body");

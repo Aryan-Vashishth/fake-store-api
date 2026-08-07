@@ -2,6 +2,16 @@ package com.fakestoreapi.models.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+/**
+ * Represents a user as returned by the {@code /users} endpoints.
+ *
+ * <p>The FakeStoreAPI user object is deeply nested ({@link Name}, {@link Address},
+ * {@link Geolocation}). Only top-level fields are mapped in this class; nested objects
+ * delegate to their own model classes.
+ *
+ * <p>{@code @JsonIgnoreProperties(ignoreUnknown = true)} is applied so that any
+ * undocumented fields the API includes do not break deserialisation.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class User {
 

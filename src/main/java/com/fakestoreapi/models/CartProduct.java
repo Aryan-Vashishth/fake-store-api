@@ -2,6 +2,13 @@ package com.fakestoreapi.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+/**
+ * Represents a single line item inside a {@link Cart}.
+ *
+ * <p>FakeStoreAPI nests an array of these under the {@code products} field of every cart.
+ * {@code @JsonIgnoreProperties(ignoreUnknown = true)} tolerates any extra fields the API
+ * may return without breaking deserialisation.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CartProduct {
 

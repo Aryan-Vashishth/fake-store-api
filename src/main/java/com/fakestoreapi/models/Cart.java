@@ -4,6 +4,17 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.List;
 
+/**
+ * Represents a shopping cart as returned by the {@code /carts} endpoints.
+ *
+ * <p>{@code @JsonIgnoreProperties(ignoreUnknown = true)} is applied so that if FakeStoreAPI
+ * adds new fields in a future release (e.g. {@code __v} in some responses), Jackson will
+ * silently skip them instead of throwing an {@code UnrecognizedPropertyException}.
+ * This keeps deserialization tolerant without requiring a schema change.
+ *
+ * <p>The no-arg constructor is required by Jackson for deserialisation.
+ * The convenience constructor is used in tests when building request bodies.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Cart {
 

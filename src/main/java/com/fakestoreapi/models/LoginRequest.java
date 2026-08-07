@@ -1,5 +1,13 @@
 package com.fakestoreapi.models;
 
+/**
+ * Request body for {@code POST /auth/login}.
+ *
+ * <p>Jackson serialises instances of this class to {@code {"username":"...","password":"..."}}
+ * which is the format expected by FakeStoreAPI's authentication endpoint.
+ * No {@code @JsonIgnoreProperties} is needed here because this class is only ever
+ * written (serialised), never read (deserialised) from an API response.
+ */
 public class LoginRequest {
 
     private String username;

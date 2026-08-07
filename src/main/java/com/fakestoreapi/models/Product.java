@@ -2,6 +2,17 @@ package com.fakestoreapi.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+/**
+ * Represents a product as returned by the {@code /products} endpoints.
+ *
+ * <p>{@code @JsonIgnoreProperties(ignoreUnknown = true)} is applied so that additional
+ * fields returned by the API (e.g. {@code rating}) do not cause deserialisation failures.
+ * Only the fields relevant to the current test suite are mapped here.
+ *
+ * <p>The no-arg constructor is required by Jackson for deserialisation.
+ * The convenience constructor omits {@code id} because FakeStoreAPI generates the ID
+ * server-side; it is only populated on GET responses, not on POST request bodies.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Product {
 

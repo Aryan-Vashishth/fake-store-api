@@ -18,13 +18,39 @@ import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.testng.Assert.*;
 
+/**
+ * End-to-end test suite for the {@code /carts} and {@code /auth/login} endpoints
+ * of FakeStoreAPI.
+ *
+ * <h3>Coverage</h3>
+ * <ul>
+ *   <li>Positive CRUD -- GET (list + by ID + by user), POST, PUT, PATCH, DELETE</li>
+ *   <li>Negative cases -- out-of-range ID, negative limit query parameter</li>
+ *   <li>Authentication -- valid login, invalid login, Bearer token header usage</li>
+ *   <li>Data-driven -- same POST scenario repeated over multiple product IDs via {@link DataProvider}</li>
+ *   <li>Contract / schema -- {@code GET /carts/1} response validated against {@code cart-schema.json}</li>
+ * </ul>
+ *
+ * <h3>Design decisions</h3>
+ * <ul>
+ *   <li>Client instances are created fresh per class (in {@code @BeforeClass}) rather than
+ *       shared statically, so parallel TestNG threads each get their own client with no
+ *       shared mutable state.</li>
+ *   <li>The auth token is obtained once in {@code @BeforeClass} and stored in a field so
+ *       individual tests that need it do not each perform a separate login round-trip.</li>
+ *   <li>FakeStoreAPI accepts both 200 and 201 for write operations depending on the
+ *       server version, so mutation tests use {@code assertTrue(status == 200 || status == 201)}
+ *       rather than a hard-coded single code.</li>
+ * </ul>
+ */
 public class CartTests {
 
     private CartClient cartClient;
     private AuthClient authClient;
     private String authToken;
 
-    // Seeded test data on fakestoreapi.com
+    // IDs and credentials that are permanently seeded in FakeStoreAPI's dataset.
+    // Using constants keeps tests readable and makes it easy to update if the dataset changes.
     private static final int VALID_CART_ID   = 1;
     private static final int VALID_USER_ID   = 1;
     private static final String VALID_DATE   = "2020-03-02";
@@ -38,7 +64,10 @@ public class CartTests {
         cartClient = new CartClient();
         authClient = new AuthClient();
 
-        // Obtain auth token once for auth-related tests
+        // Fetch the token once and cache it -- each auth-related test should not
+        // perform its own login because that would make tests order-dependent and slower.
+        // If login fails at setup time, authToken stays null and the relevant test
+        // will fail with a clear assertion message rather than an NPE.
         Response loginResponse = authClient.login(VALID_USER, VALID_PASS);
         if (loginResponse.statusCode() == 200 || loginResponse.statusCode() == 201) {
             authToken = loginResponse.jsonPath().getString("token");
@@ -163,7 +192,10 @@ public class CartTests {
     public void getCartById_outOfRangeId_returnsNullBody() {
         Response response = cartClient.getCartById(9999);
 
-        // FakeStoreAPI returns 200 with a null body for out-of-range ids rather than 404
+        // FakeStoreAPI documents 404 for missing resources, but in practice it returns
+        // HTTP 200 with the literal string "null" as the body. The test asserts this
+        // actual behaviour rather than the documented ideal, so regressions are detectable
+        // if the API ever changes to a proper 404.
         assertEquals(response.statusCode(), 200);
         assertNull(response.jsonPath().get("id"), "Non-existent cart should have null id in body");
     }
@@ -198,8 +230,11 @@ public class CartTests {
 
     @Test
     public void createCart_withAuthorizationHeader_returns200() {
-        // Demonstrates attaching a Bearer token even though FakeStoreAPI does not enforce it.
-        // Validates that the server accepts (and ignores) the Authorization header gracefully.
+        // This test intentionally bypasses CartClient to construct the request manually.
+        // The purpose is to demonstrate how to attach a Bearer token header, which requires
+        // building a custom RequestSpecification -- a pattern tests would use against APIs
+        // that actually enforce JWT authorisation. FakeStoreAPI accepts the header but does
+        // not validate it, so this test primarily documents the pattern.
         assertNotNull(authToken, "Auth token must be obtained in @BeforeClass");
 
         Cart cart = buildCart(2, 4);
@@ -223,6 +258,11 @@ public class CartTests {
 
     // ── DATA-DRIVEN ───────────────────────────────────────────────────────────
 
+    /**
+     * Supplies three product IDs that are permanently seeded in FakeStoreAPI's dataset.
+     * Using a DataProvider rather than a loop keeps each iteration as a distinct test entry
+     * in the Allure report and in the Surefire output, making failures easier to pinpoint.
+     */
     @DataProvider(name = "productIds")
     public Object[][] productIds() {
         return new Object[][] { {1}, {3}, {7} };
@@ -253,9 +293,13 @@ public class CartTests {
 
     @Test
     public void getCartById_responseConformsToContractSchema() {
-        // Snapshots the expected cart shape via cart-schema.json.
-        // Any future breaking change to the API contract (renamed field, type change,
-        // dropped field) will fail this test immediately.
+        // Contract (schema) test: validates the response shape against a JSON Schema snapshot
+        // stored in src/test/resources/schemas/cart-schema.json.
+        // "additionalProperties: false" in the schema means any renamed, added, or removed
+        // field at the top level or inside the products array will cause this test to fail
+        // immediately, catching breaking API changes before they reach production consumers.
+        // This test uses a raw given() spec because CartClient does not expose a .then()
+        // chain -- the schema assertion requires REST Assured's ValidatableResponse API.
         given()
                 .spec(new RequestSpecBuilder()
                         .setBaseUri(ConfigManager.getInstance().getBaseUrl())
