@@ -1,5 +1,28 @@
 # FakeStoreAPI Test Automation Framework
 
+## Quick Start
+
+Requires **JDK 17+** and **Maven 3.8+**. No browser or extra tooling needed.
+
+```bash
+# 1. Clone
+git clone https://github.com/Aryan-Vashishth/fake-store-api.git
+cd fake-store-api
+
+# 2. Run the suite and open the report
+mvn test allure:serve
+```
+
+That's it. Tests run first, then the report opens in your browser automatically.
+
+To run a single class or point at a different environment:
+```bash
+mvn test -Dtest=CartTests
+mvn test -Dbase.url=https://staging.fakestoreapi.com
+```
+
+---
+
 ## Framework Stack & Rationale
 
 | Layer | Choice | Why |
@@ -9,6 +32,7 @@
 | Serialisation | **Jackson 2.17** | Industry-standard, annotation-driven POJO mapping (`@JsonIgnoreProperties`). Handles unknown fields gracefully and integrates directly with REST Assured's body serialisation. |
 | Contract testing | **rest-assured json-schema-validator 5.5** | Validates live responses against a JSON Schema snapshot (`cart-schema.json`) in one assertion. Any future field rename, type change, or removal fails the test immediately. |
 | Build | **Maven 3 + Surefire 3.5** | Ubiquitous CI/CD support; suite entry point is `testng.xml`, runnable with `mvn test` on any machine without IDE setup. |
+| Reporting | **Allure 2.28** | Rich HTML reports with per-test request/response logs, pass/fail trends, and retry tracking. Zero test-code changes required. |
 
 ## Project Structure
 
@@ -57,45 +81,33 @@ mvn test -Dbase.url=https://staging.fakestoreapi.com
 
 ---
 
-## Extension Plan
+## Parallelisation
 
-### Parallelisation
-
-TestNG supports thread-level parallelism with a single attribute change in `testng.xml`:
+`testng.xml` runs test classes in parallel with 4 threads:
 
 ```xml
 <suite name="FakeStoreAPI Suite" parallel="classes" thread-count="4">
 ```
 
-`parallel="classes"` runs each `<test>` block in its own thread. Because every test class instantiates its own client (no shared mutable state), no synchronisation changes are needed in the test code. Scale `thread-count` to match available cores.
+Each test class creates its own client instances so there is no shared mutable state - no synchronisation changes needed. To run individual methods concurrently, change to `parallel="methods"`.
 
-For heavier suites, switch to `parallel="methods"` to run individual test methods concurrently.
+## Reporting
 
-### Reporting
+Allure is wired in via `allure-testng` and `allure-maven` in `pom.xml`.
 
-**Allure** is the lowest-effort high-quality upgrade:
-
-1. Add the dependency and Surefire listener:
-```xml
-<dependency>
-    <groupId>io.qameta.allure</groupId>
-    <artifactId>allure-testng</artifactId>
-    <version>2.28.0</version>
-    <scope>test</scope>
-</dependency>
-```
-2. Run `mvn test` -- Allure writes results to `target/allure-results/`.
-3. Serve the report: `allure serve target/allure-results`.
-
-The report includes per-test request/response logs (REST Assured's `LogDetail.URI` already captures URIs), pass/fail history trends, and retries tracking with zero code changes to test classes.
-
-### CI/CD Integration
-
-Add a single step to any pipeline (GitHub Actions, GitLab CI, Jenkins):
-
-```yaml
-- name: Run API tests
-  run: mvn test -Dbase.url=${{ secrets.STAGING_URL }}
+```bash
+mvn test allure:serve
 ```
 
-Surefire exits non-zero on any failure, so the pipeline gate is automatic. Pair with the Allure GitHub Action to publish the HTML report as a build artefact.
+The report shows per-test request/response logs, pass/fail history trends, and retry tracking with zero changes to test classes.
+
+## CI/CD
+
+`.github/workflows/ci.yml` runs the full suite on every push and pull request to `main`, publishes Allure results as a build artifact, and deploys the HTML report to GitHub Pages on main-branch runs.
+
+```bash
+# override the target environment via a GitHub secret:
+mvn test -Dbase.url=${{ secrets.STAGING_URL }}
+```
+
+Surefire exits non-zero on any test failure, so the pipeline gate is automatic.

@@ -5,8 +5,12 @@ target/
 .idea/
 *.iml
 
-# Study / temp materials
-temp/
+# Local-only study notes (never commit)
+local-notes/
+
+# Allure CLI installation cache and loose results
+.allure/
+allure-results/
 
 # OS artefacts
 .DS_Store
