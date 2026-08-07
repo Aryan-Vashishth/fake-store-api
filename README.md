@@ -7,7 +7,6 @@
   <a href="https://github.com/Aryan-Vashishth/fake-store-api/actions/workflows/ci.yml">
     <img src="https://github.com/Aryan-Vashishth/fake-store-api/actions/workflows/ci.yml/badge.svg" alt="Build & Report"/>
   </a>
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License"/>
 </p>
 
 <h1 style="text-align:center;">
@@ -45,8 +44,8 @@ given()
 **Framework**
 
 ```java
-cartClient.create(cart)
-          .statusCode(200);
+Response response = cartClient.createCart(cart);
+assertTrue(response.statusCode() == 200 || response.statusCode() == 201);
 ```
 
 Both approaches use REST Assured underneath.
@@ -81,7 +80,7 @@ I wanted a layered architecture where tests focus on behaviour while dedicated c
 
 - **Readable tests** — scenarios describe API behaviour instead of HTTP implementation.
 - **Reusable clients** — endpoint logic lives in one place.
-- **Strong typing** — Jackson maps responses into POJOs.
+- **Strong typing** — Jackson serializes request bodies into POJOs; responses are accessed via REST Assured's `jsonPath()` DSL.
 - **Contract validation** — JSON Schema detects breaking API changes immediately.
 - **Data-driven testing** — TestNG DataProviders execute identical scenarios over multiple datasets.
 - **Parallel execution** — independent client instances allow concurrent execution without shared state.
@@ -122,7 +121,7 @@ mvn test -Dbase.url=https://staging.fakestoreapi.com
 
 | Module | Positive | Negative | Other |
 |--------|---------:|---------:|------:|
-| Products | 10 | 2 | - |
+| Products | 11 | 1 | - |
 | Carts | 9 | 2 | - |
 | Authentication | 2 | 1 | - |
 | Data Driven | - | - | 3 |
@@ -137,11 +136,9 @@ Allure generates an interactive HTML report after every run.
 
 - Pass / fail summary
 - Execution timeline
-- Retry tracking
-- Environment information
 
 ```bash
-mvn allure:serve
+mvn test allure:serve
 ```
 
 ---
@@ -168,13 +165,20 @@ src/
 │       └── models/
 │
 ├── test/
-│   ├── java/com/fakestoreapi/tests/
-│   │       ProductTests.java
-│   │       CartTests.java
+│   ├── java/com/fakestoreapi/
+│   │   ├── mock/
+│   │   │       WireMockLifecycle.java
+│   │   └── tests/
+│   │           ProductTests.java
+│   │           CartTests.java
 │   │
 │   └── resources/
 │           schemas/
 │               cart-schema.json
+│           wiremock/mappings/
+│               auth.json
+│               carts.json
+│               products.json
 │
 testng.xml
 ```
