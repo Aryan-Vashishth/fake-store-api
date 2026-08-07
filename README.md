@@ -1,113 +1,285 @@
-# FakeStoreAPI Test Automation Framework
+<!-- Badges -->
+<p style="text-align:center;">
+  <img src="https://img.shields.io/badge/Java-17-007396?logo=java" alt="Java 17"/>
+  <img src="https://img.shields.io/badge/REST%20Assured-5.5-6DB33F" alt="REST Assured"/>
+  <img src="https://img.shields.io/badge/TestNG-parallel-FF6C37" alt="TestNG"/>
+  <img src="https://img.shields.io/badge/Allure-reporting-orange" alt="Allure"/>
+  <a href="https://github.com/Aryan-Vashishth/fake-store-api/actions/workflows/ci.yml">
+    <img src="https://github.com/Aryan-Vashishth/fake-store-api/actions/workflows/ci.yml/badge.svg" alt="Build & Report"/>
+  </a>
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License"/>
+</p>
 
-## Quick Start
+<h1 style="text-align:center;">
+FakeStoreAPI Automation
+</h1>
 
-Requires **JDK 17+** and **Maven 3.8+**. No browser or extra tooling needed.
+Automation suite for **FakeStoreAPI** built as part of the Shopflo SDET assignment to demonstrate scalable REST API automation using REST Assured.
 
-```bash
-# 1. Clone
-git clone https://github.com/Aryan-Vashishth/fake-store-api.git
-cd fake-store-api
+The framework focuses on clean API abstractions, reusable client architecture, data-driven testing, schema validation, CI/CD integration, and maintainable test design.
 
-# 2. Run the suite and open the report
-mvn test allure:serve
+- 30 automated scenarios
+- CRUD, Authentication & Contract testing
+- Data-driven testing
+- REST Assured + TestNG
+- Parallel execution
+- Allure reporting
+- GitHub Actions CI
+
+---
+
+# Example Test
+
+**Conventional REST Assured**
+
+```java
+given()
+    .contentType(ContentType.JSON)
+    .body(cart)
+.when()
+    .post("/carts")
+.then()
+    .statusCode(200);
 ```
 
-That's it. Tests run first, then the report opens in your browser automatically.
+**Framework**
 
-To run a single class or point at a different environment:
+```java
+cartClient.create(cart)
+          .statusCode(200);
+```
+
+Both approaches use REST Assured underneath.
+
+The difference is architectural.
+
+Tests focus on API behaviour while client classes own endpoint management and request construction.
+
+---
+
+# Why I built this architecture
+
+Most API automation projects eventually accumulate:
+
+- Raw HTTP requests duplicated across test classes
+- Endpoint strings scattered throughout the project
+- Manual JSON parsing
+- Common assertions copied between tests
+- Authentication repeated for every scenario
+
+I wanted a layered architecture where tests focus on behaviour while dedicated client classes own communication with the API.
+
+| Conventional API Tests | Framework |
+|-------------------------|-----------|
+| HTTP requests written inside tests | Client classes own communication |
+| Endpoint strings duplicated | Centralised endpoint definitions |
+| JSON handled manually | Typed POJO models via Jackson |
+| Auth handled repeatedly | Shared authentication client |
+| Schema validation added manually | Built-in contract validation |
+
+### Why this design?
+
+- **Readable tests** — scenarios describe API behaviour instead of HTTP implementation.
+- **Reusable clients** — endpoint logic lives in one place.
+- **Strong typing** — Jackson maps responses into POJOs.
+- **Contract validation** — JSON Schema detects breaking API changes immediately.
+- **Data-driven testing** — TestNG DataProviders execute identical scenarios over multiple datasets.
+- **Parallel execution** — independent client instances allow concurrent execution without shared state.
+
+---
+
+# Quick Start
+
+Requires **JDK 17+** and **Maven 3.8+**.
+
+```bash
+git clone https://github.com/Aryan-Vashishth/fake-store-api.git
+
+cd fake-store-api
+
+mvn clean test allure:serve
+```
+
+That's it.
+
+Tests execute automatically before Allure opens.
+
+Run a single class:
+
 ```bash
 mvn test -Dtest=CartTests
+```
+
+Target another environment:
+
+```bash
 mvn test -Dbase.url=https://staging.fakestoreapi.com
 ```
 
 ---
 
-## Framework Stack & Rationale
+# Test Coverage
 
-| Layer | Choice | Why |
-|---|---|---|
-| HTTP client | **REST Assured 5.5** | Fluent DSL purpose-built for REST API testing; built-in JSON/XML parsing, response spec chaining, and JSON Schema validation out of the box. Zero boilerplate compared to raw `HttpClient`. |
-| Test runner | **TestNG 7.9** | Native `@DataProvider` for data-driven tests, `@BeforeClass`/`@AfterClass` lifecycle hooks, parallel execution config via `testng.xml`, and rich XML/HTML reporting without plugins. |
-| Serialisation | **Jackson 2.17** | Industry-standard, annotation-driven POJO mapping (`@JsonIgnoreProperties`). Handles unknown fields gracefully and integrates directly with REST Assured's body serialisation. |
-| Contract testing | **rest-assured json-schema-validator 5.5** | Validates live responses against a JSON Schema snapshot (`cart-schema.json`) in one assertion. Any future field rename, type change, or removal fails the test immediately. |
-| Build | **Maven 3 + Surefire 3.5** | Ubiquitous CI/CD support; suite entry point is `testng.xml`, runnable with `mvn test` on any machine without IDE setup. |
-| Reporting | **Allure 2.28** | Rich HTML reports with per-test request/response logs, pass/fail trends, and retry tracking. Zero test-code changes required. |
+| Module | Positive | Negative | Other |
+|--------|---------:|---------:|------:|
+| Products | 10 | 2 | - |
+| Carts | 9 | 2 | - |
+| Authentication | 2 | 1 | - |
+| Data Driven | - | - | 3 |
+| Contract Validation | - | - | 1 |
+| **Total** | **21** | **5** | **4** |
 
-## Project Structure
+---
 
+# Reporting
+
+Allure generates an interactive HTML report after every run.
+
+- Pass / fail summary
+- Execution timeline
+- Retry tracking
+- Environment information
+
+```bash
+mvn allure:serve
 ```
+
+---
+
+# CI
+
+Every push and pull request executes the complete suite.
+
+The Allure report is uploaded as a build artifact after every run and deployed to GitHub Pages on main-branch pushes.
+
+GitHub Actions automatically fails the build if any test fails.
+
+---
+
+# Project Structure
+
+```text
 src/
-├── main/java/com/fakestoreapi/
-│   ├── clients/        # BaseClient, ProductClient, CartClient, UserClient, AuthClient
-│   ├── config/         # ConfigManager  (reads config.properties, supports -D overrides)
-│   ├── constants/      # Endpoints
-│   └── models/         # Product, Cart, CartProduct, User, LoginRequest, LoginResponse
+├── main/
+│   └── java/com/fakestoreapi/
+│       ├── clients/
+│       ├── config/
+│       ├── constants/
+│       └── models/
+│
 ├── test/
 │   ├── java/com/fakestoreapi/tests/
-│   │   ├── ProductTests.java   # 12 tests: CRUD + categories + sort/limit
-│   │   └── CartTests.java      # 18 tests: CRUD + auth + data-driven + contract
-│   └── resources/schemas/
-│       └── cart-schema.json    # JSON Schema snapshot for contract test
+│   │       ProductTests.java
+│   │       CartTests.java
+│   │
+│   └── resources/
+│           schemas/
+│               cart-schema.json
+│
 testng.xml
 ```
 
-## Running the Suite
+---
 
-```bash
-# Full suite
-mvn test
+<details open>
+<summary><span style="font-size:1.15em;font-weight:600;">Architecture</span></summary>
 
-# Single class
-mvn test -Dtest=CartTests
-
-# Override base URL (e.g. staging)
-mvn test -Dbase.url=https://staging.fakestoreapi.com
+```text
+        Test
+          │
+          ▼
+    Client Layer
+          │
+          ▼
+   REST Assured
+          │
+          ▼
+   HTTP Request
+          │
+          ▼
+   FakeStoreAPI
+          │
+          ▼
+    JSON Response
+          │
+          ▼
+ Jackson POJO Mapping
+          │
+          ▼
+ Assertions / Schema Validation
 ```
 
-## Test Coverage Summary
+Tests describe behaviour.
 
-| Category | Tests | File |
-|---|---|---|
-| Products - positive CRUD + filter | 10 | ProductTests |
-| Products - negative (empty body for unknown id) | 1 | ProductTests |
-| Products - create (201 accepted) | 1 | ProductTests |
-| Carts - positive CRUD + filter | 9 | CartTests |
-| Carts - negative (out-of-range id, bad limit) | 2 | CartTests |
-| Authentication (valid login, invalid login, Bearer header) | 3 | CartTests |
-| Data-driven (same POST scenario over productIds 1, 3, 7) | 3 | CartTests |
-| Contract / schema (`matchesJsonSchemaInClasspath`) | 1 | CartTests |
-| **Total** | **30** | |
+The client layer owns communication.
+
+</details>
 
 ---
 
-## Parallelisation
+<details open>
+<summary><span style="font-size:1.15em;font-weight:600;">Contract Testing</span></summary>
 
-`testng.xml` runs test classes in parallel with 4 threads:
+Responses are validated against a JSON Schema snapshot.
 
-```xml
-<suite name="FakeStoreAPI Suite" parallel="classes" thread-count="4">
+```text
+Live API Response
+        │
+        ▼
+JSON Schema Validator
+        │
+        ▼
+Schema Snapshot
+        │
+        ▼
+Pass / Fail
 ```
 
-Each test class creates its own client instances so there is no shared mutable state - no synchronisation changes needed. To run individual methods concurrently, change to `parallel="methods"`.
+Any missing field, renamed property or type change immediately fails the test.
 
-## Reporting
+</details>
 
-Allure is wired in via `allure-testng` and `allure-maven` in `pom.xml`.
+---
 
-```bash
-mvn test allure:serve
-```
+# Framework Stack
 
-The report shows per-test request/response logs, pass/fail history trends, and retry tracking with zero changes to test classes.
+| Layer | Choice |
+|------|---------|
+| HTTP | REST Assured 5.5 |
+| Test Runner | TestNG 7.9 |
+| Serialization | Jackson |
+| Contract Testing | JSON Schema Validator |
+| Reporting | Allure |
+| Build | Maven |
+| CI | GitHub Actions |
 
-## CI/CD
+---
 
-`.github/workflows/ci.yml` runs the full suite on every push and pull request to `main`, publishes Allure results as a build artifact, and deploys the HTML report to GitHub Pages on main-branch runs.
+# Extension Plan
 
-```bash
-# override the target environment via a GitHub secret:
-mvn test -Dbase.url=${{ secrets.STAGING_URL }}
-```
+**Current**
 
-Surefire exits non-zero on any test failure, so the pipeline gate is automatic.
+- CRUD testing
+- Authentication
+- Contract validation
+- Data-driven testing
+- Parallel execution
+- WireMock stubs for CI isolation
+- GitHub Actions
+
+**Next**
+
+- OpenAPI Specification validation
+- Response Specifications
+- Retry & resilience testing
+
+**Future**
+
+- Pact Contract Testing
+- Performance testing
+- GraphQL support
+- API security testing
+
+---
+
+*Tests describe behaviour. Client classes own communication.*
