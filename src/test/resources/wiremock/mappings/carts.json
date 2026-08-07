@@ -1,0 +1,187 @@
+{
+  "mappings": [
+    {
+      "priority": 1,
+      "name": "GET /carts?limit=3",
+      "request": {
+        "method": "GET",
+        "urlPath": "/carts",
+        "queryParameters": { "limit": { "equalTo": "3" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":1,"userId":1,"date":"2020-01-02","products":[{"productId":1,"quantity":4}],"__v":0},
+          {"id":2,"userId":1,"date":"2020-01-02","products":[{"productId":2,"quantity":1}],"__v":0},
+          {"id":3,"userId":2,"date":"2020-03-01","products":[{"productId":4,"quantity":1}],"__v":0}
+        ]
+      }
+    },
+    {
+      "priority": 1,
+      "name": "GET /carts?limit=-1",
+      "request": {
+        "method": "GET",
+        "urlPath": "/carts",
+        "queryParameters": { "limit": { "equalTo": "-1" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":1,"userId":1,"date":"2020-01-02","products":[{"productId":1,"quantity":4}],"__v":0},
+          {"id":2,"userId":1,"date":"2020-01-02","products":[{"productId":2,"quantity":1}],"__v":0}
+        ]
+      }
+    },
+    {
+      "priority": 1,
+      "name": "GET /carts?sort=asc",
+      "request": {
+        "method": "GET",
+        "urlPath": "/carts",
+        "queryParameters": { "sort": { "equalTo": "asc" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":1,"userId":1,"date":"2020-01-02","products":[{"productId":1,"quantity":4}],"__v":0},
+          {"id":2,"userId":1,"date":"2020-01-02","products":[{"productId":2,"quantity":1}],"__v":0}
+        ]
+      }
+    },
+    {
+      "priority": 1,
+      "name": "GET /carts?sort=desc",
+      "request": {
+        "method": "GET",
+        "urlPath": "/carts",
+        "queryParameters": { "sort": { "equalTo": "desc" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":7,"userId":8,"date":"2020-03-01","products":[{"productId":19,"quantity":3}],"__v":0},
+          {"id":6,"userId":8,"date":"2020-03-01","products":[{"productId":19,"quantity":3}],"__v":0}
+        ]
+      }
+    },
+    {
+      "priority": 5,
+      "name": "GET /carts (catch-all)",
+      "request": {
+        "method": "GET",
+        "urlPath": "/carts"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":1,"userId":1,"date":"2020-01-02","products":[{"productId":1,"quantity":4}],"__v":0},
+          {"id":2,"userId":1,"date":"2020-01-02","products":[{"productId":2,"quantity":1}],"__v":0},
+          {"id":3,"userId":2,"date":"2020-03-01","products":[{"productId":4,"quantity":1}],"__v":0}
+        ]
+      }
+    },
+    {
+      "name": "GET /carts/1",
+      "request": {
+        "method": "GET",
+        "url": "/carts/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":1,"userId":1,"date":"2020-01-02","products":[{"productId":1,"quantity":4}],"__v":0}
+      }
+    },
+    {
+      "name": "GET /carts/9999 (out of range)",
+      "request": {
+        "method": "GET",
+        "url": "/carts/9999"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": "null"
+      }
+    },
+    {
+      "name": "GET /carts/user/1",
+      "request": {
+        "method": "GET",
+        "url": "/carts/user/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":1,"userId":1,"date":"2020-01-02","products":[{"productId":1,"quantity":4}],"__v":0},
+          {"id":2,"userId":1,"date":"2020-01-02","products":[{"productId":2,"quantity":1}],"__v":0}
+        ]
+      }
+    },
+    {
+      "name": "POST /carts",
+      "request": {
+        "method": "POST",
+        "urlPath": "/carts"
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "id": 8,
+          "userId": 5,
+          "date": "2020-03-02",
+          "products": [
+            {"productId":1,"quantity":2},
+            {"productId":3,"quantity":2},
+            {"productId":7,"quantity":2}
+          ],
+          "__v": 0
+        }
+      }
+    },
+    {
+      "name": "PUT /carts/1",
+      "request": {
+        "method": "PUT",
+        "url": "/carts/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":1,"userId":7,"date":"2020-03-02","products":[{"productId":3,"quantity":1}],"__v":0}
+      }
+    },
+    {
+      "name": "PATCH /carts/1",
+      "request": {
+        "method": "PATCH",
+        "url": "/carts/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":1,"userId":3,"date":"2020-01-02","products":[{"productId":1,"quantity":4}],"__v":0}
+      }
+    },
+    {
+      "name": "DELETE /carts/1",
+      "request": {
+        "method": "DELETE",
+        "url": "/carts/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":1,"userId":1,"date":"2020-01-02","products":[{"productId":1,"quantity":4}],"__v":0}
+      }
+    }
+  ]
+}

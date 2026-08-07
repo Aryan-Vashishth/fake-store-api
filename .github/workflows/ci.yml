@@ -1,4 +1,4 @@
-name: Build
+name: Build & Report
 
 on:
   push:
@@ -6,8 +6,11 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
 
     steps:
@@ -20,8 +23,25 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Compile and verify
-        # FakeStoreAPI blocks GitHub Actions IP ranges (returns 403 on every request),
-        # so tests must be run locally against the live API.
-        # CI verifies the project builds and all sources compile cleanly.
-        run: mvn test-compile -B
+      - name: Run tests against WireMock stubs
+        # FakeStoreAPI blocks GitHub Actions IPs - WireMock serves all endpoints locally
+        run: mvn test -Duse.mock=true -Dbase.url=http://localhost:8089 -B
+
+      - name: Generate Allure report
+        if: always()
+        run: mvn allure:report -B
+
+      - name: Upload Allure report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: target/site/allure-maven-plugin/
+          retention-days: 30
+
+      - name: Deploy report to GitHub Pages
+        if: github.ref == 'refs/heads/main' && always()
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: target/site/allure-maven-plugin

@@ -1,0 +1,192 @@
+{
+  "mappings": [
+    {
+      "priority": 1,
+      "name": "GET /products?limit=5",
+      "request": {
+        "method": "GET",
+        "urlPath": "/products",
+        "queryParameters": { "limit": { "equalTo": "5" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":1,"title":"Fjallraven Backpack","price":109.95,"description":"Pack","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.9,"count":120}},
+          {"id":2,"title":"Mens T-Shirt","price":22.3,"description":"Slim fit","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":4.1,"count":259}},
+          {"id":3,"title":"Mens Jacket","price":55.99,"description":"Waterproof","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":4.7,"count":500}},
+          {"id":4,"title":"Womens Dress","price":9.85,"description":"Great for parties","category":"women's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":2.1,"count":430}},
+          {"id":5,"title":"John Hardy Bracelet","price":695.0,"description":"From our Legends Collection","category":"jewelery","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":4.6,"count":400}}
+        ]
+      }
+    },
+    {
+      "priority": 1,
+      "name": "GET /products?sort=asc",
+      "request": {
+        "method": "GET",
+        "urlPath": "/products",
+        "queryParameters": { "sort": { "equalTo": "asc" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":1,"title":"Fjallraven Backpack","price":109.95,"description":"Pack","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.9,"count":120}},
+          {"id":2,"title":"Mens T-Shirt","price":22.3,"description":"Slim fit","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":4.1,"count":259}}
+        ]
+      }
+    },
+    {
+      "priority": 1,
+      "name": "GET /products?sort=desc",
+      "request": {
+        "method": "GET",
+        "urlPath": "/products",
+        "queryParameters": { "sort": { "equalTo": "desc" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":20,"title":"DANVOUY Womens T Shirt","price":12.99,"description":"95% Cotton","category":"women's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.6,"count":145}},
+          {"id":19,"title":"Opna Women Shirt","price":7.95,"description":"100% Polyester","category":"women's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":4.5,"count":146}}
+        ]
+      }
+    },
+    {
+      "priority": 5,
+      "name": "GET /products (catch-all)",
+      "request": {
+        "method": "GET",
+        "urlPath": "/products"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":1,"title":"Fjallraven Backpack","price":109.95,"description":"Pack","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.9,"count":120}},
+          {"id":2,"title":"Mens T-Shirt","price":22.3,"description":"Slim fit","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":4.1,"count":259}}
+        ]
+      }
+    },
+    {
+      "name": "GET /products/categories",
+      "request": {
+        "method": "GET",
+        "url": "/products/categories"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": ["electronics", "jewelery", "men's clothing", "women's clothing"]
+      }
+    },
+    {
+      "name": "GET /products/1",
+      "request": {
+        "method": "GET",
+        "url": "/products/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":1,"title":"Fjallraven Backpack","price":109.95,"description":"Your perfect pack","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.9,"count":120}}
+      }
+    },
+    {
+      "name": "GET /products/9999 (out of range)",
+      "request": {
+        "method": "GET",
+        "url": "/products/9999"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": ""
+      }
+    },
+    {
+      "priority": 1,
+      "name": "GET /products/category/electronics?limit=2",
+      "request": {
+        "method": "GET",
+        "urlPath": "/products/category/electronics",
+        "queryParameters": { "limit": { "equalTo": "2" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":9,"title":"WD 2TB Elements","price":64.0,"description":"USB 3.0","category":"electronics","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.3,"count":203}},
+          {"id":10,"title":"SanDisk 1TB SSD","price":109.0,"description":"Easy upgrade","category":"electronics","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":2.9,"count":470}}
+        ]
+      }
+    },
+    {
+      "priority": 5,
+      "name": "GET /products/category/electronics",
+      "request": {
+        "method": "GET",
+        "urlPath": "/products/category/electronics"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          {"id":9,"title":"WD 2TB Elements","price":64.0,"description":"USB 3.0","category":"electronics","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.3,"count":203}},
+          {"id":10,"title":"SanDisk 1TB SSD","price":109.0,"description":"Easy upgrade","category":"electronics","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":2.9,"count":470}},
+          {"id":11,"title":"Silicon Power 256GB SSD","price":109.0,"description":"3D NAND flash","category":"electronics","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":4.8,"count":319}}
+        ]
+      }
+    },
+    {
+      "name": "POST /products",
+      "request": {
+        "method": "POST",
+        "urlPath": "/products"
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":21,"title":"Test Widget","price":29.99,"description":"A sample product for testing","category":"electronics","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":0.0,"count":0}}
+      }
+    },
+    {
+      "name": "PUT /products/1",
+      "request": {
+        "method": "PUT",
+        "url": "/products/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":1,"title":"Updated Widget","price":49.99,"description":"Updated description","category":"electronics","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.9,"count":120}}
+      }
+    },
+    {
+      "name": "PATCH /products/1",
+      "request": {
+        "method": "PATCH",
+        "url": "/products/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":1,"title":"Patched Title","price":109.95,"description":"Your perfect pack","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.9,"count":120}}
+      }
+    },
+    {
+      "name": "DELETE /products/1",
+      "request": {
+        "method": "DELETE",
+        "url": "/products/1"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {"id":1,"title":"Fjallraven Backpack","price":109.95,"description":"Your perfect pack","category":"men's clothing","image":"https://fakestoreapi.com/img/placeholder.jpg","rating":{"rate":3.9,"count":120}}
+      }
+    }
+  ]
+}
